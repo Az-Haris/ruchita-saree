@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #faf6ef;
+  --color-cream: #f1e9dc;
+  --color-ink: #1e1a17;
+  --color-maroon: #5c1a2b;
+  --color-gold: #b08d4a; /* lines and icons only, never small text */
+  --color-rose: #e8d5d0;
+
+  --font-heading: var(--font-cormorant), var(--font-tiro), serif;
+  --font-body: var(--font-hind-latin), var(--font-hind-bengali), system-ui, sans-serif;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 250ms;
+}
+
+@layer base {
+  body {
+    @apply bg-ivory font-body text-ink antialiased;
+    line-height: 1.75;
+  }
+  h1, h2, h3 {
+    @apply font-heading;
+    line-height: 1.4;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-maroon);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
