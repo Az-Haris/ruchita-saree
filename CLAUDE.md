@@ -35,6 +35,7 @@ Admin host (admin.ROOT\_DOMAIN):
 - Never read cookies(), headers() or searchParams in public pages, because that makes them dynamic. Read UTM parameters, fbclid, fbp and fbc in client code only.
 - generateStaticParams returns the published slugs. Keep dynamicParams true, so a product published after the build renders its full HTML on the first visit and is cached afterwards. No loading.tsx and no Suspense fallbacks in public routes. No skeletons anywhere on public pages.
 - Admin saves call revalidatePath for the affected pages: the product landing page, /products, / and the sitemap. Settings changes (delivery charges, pixel, footer, brand) revalidate the whole public layout. Add a 24-hour revalidate as a safety net.
+- When an order or status change alters stock, revalidate that product's landing page, /products and /.
 - Images: the LCP image is preloaded with correct sizes. Every image has width and height or a fixed aspect ratio. Below-the-fold images are lazy. Each image has a dominant-colour background (store a small hex colour at upload time) instead of a skeleton.
 - On landing pages only the form, gallery, countdown and pixel are client code. Everything else is Server Components. Report first-load JS per route from the build output and keep landing pages as small as practical (aim for roughly 150 KB gzipped or less).
 - Load the Meta Pixel with next/script afterInteractive. Video embeds are click-to-load facades.
@@ -47,10 +48,10 @@ Admin host (admin.ROOT\_DOMAIN):
 - Zod on every input. No raw HTML from admin input anywhere. Block text is plain text with line breaks.
 - Rate limits on login and order creation, plus the honeypot.
 - Secrets live in environment variables or encrypted in the database. Never log secrets, and keep customer phone numbers out of logs.
-- Security headers in next.config (nosniff, referrer policy, frame protection for admin). Add a Content-Security-Policy that allows Meta, Cloudinary, YouTube and Facebook video. Start in report-only mode and test it before enforcing.
-
+- Security headers in next.config (nosniff, referrer policy, frame protection for admin as `frame-ancestors 'self'`, so the landing page builder's preview iframe still loads). Add a Content-Security-Policy that allows Meta, Cloudinary, YouTube and Facebook video. Start in report-only mode and test it before enforcing.
 
 ## Notes learned while building
 
 - Admin server actions must not call `redirect()` with a relative path. Next resolves it against its own origin (the public host) and renders the store page under the admin URL. Return a result and navigate on the client with a full navigation. This includes `requireAdmin()` when an expired session hits an action.
 - Local MongoDB must run as a replica set (`?replicaSet=rs0`), because order creation uses transactions.
+- Product edits use optimistic locking on `revision`. Any write to a product outside the admin form (such as a stock decrement or restore) must also `$inc: { revision: 1 }`, or a stale admin form will overwrite it.

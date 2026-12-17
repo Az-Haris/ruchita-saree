@@ -70,6 +70,7 @@ Admin host (admin.ROOT\_DOMAIN):
 - Never read cookies(), headers() or searchParams in public pages, because that makes them dynamic. Read UTM parameters, fbclid, fbp and fbc in client code only.
 - generateStaticParams returns the published slugs. Keep dynamicParams true, so a product published after the build renders its full HTML on the first visit and is cached afterwards. No loading.tsx and no Suspense fallbacks in public routes. No skeletons anywhere on public pages.
 - Admin saves call revalidatePath for the affected pages: the product landing page, /products, / and the sitemap. Settings changes (delivery charges, pixel, footer, brand) revalidate the whole public layout. Add a 24-hour revalidate as a safety net.
+- When an order or status change alters stock, revalidate that product's landing page, /products and /.
 - Images: the LCP image is preloaded with correct sizes. Every image has width and height or a fixed aspect ratio. Below-the-fold images are lazy. Each image has a dominant-colour background (store a small hex colour at upload time) instead of a skeleton.
 - On landing pages only the form, gallery, countdown and pixel are client code. Everything else is Server Components. Report first-load JS per route from the build output and keep landing pages as small as practical (aim for roughly 150 KB gzipped or less).
 - Load the Meta Pixel with next/script afterInteractive. Video embeds are click-to-load facades.
@@ -81,6 +82,7 @@ Admin host (admin.ROOT\_DOMAIN):
 Product:
 
 - slug (unique, lowercase ASCII, editable with a warning), name, categorySlug
+- previousSlugs: old slugs permanently redirect to the current slug, preserving query parameters. Never reassign an old slug to another product.
 - price, compareAtPrice (optional)
 - images: publicId, width, height, alt, dominant colour
 - shortDescription (used in the popup)
@@ -151,17 +153,17 @@ Admin editor: a list of blocks with add, edit, duplicate, hide, move up and down
 
 One shared CheckoutForm component for landing and store.
 
-Fields: name, phone, address, and delivery zone as two large selectable cards, “ঢাকার ভিতরে ৳120” and “ঢাকার বাইরে ৳150”, with nothing preselected. Optional note. Landing pages also show variant and quantity.
+Fields: name, phone, address, and delivery zone as two large selectable cards, “ঢাকার ভিতরে ৳120” and “ঢাকার বাইরে ৳150”, with nothing preselected. Compute both zone card amounts from the current items using the same function as createOrder, and show ফ্রি ডেলিভারি when the amount is 0. Optional note. Landing pages also show variant and quantity.
 
 UX: convert Bangla digits to English, phone with type tel and numeric keypad, correct autocomplete attributes, inline validation messages in Bangla, a submit button that shows the total and a spinner, and never alert().
 
 Server-side createOrder:
 
-1. Validate with Zod. Check a honeypot field and a minimum fill time. Rate limit by IP and by phone using the Mongo TTL collection.
+1. Validate with Zod. Check a honeypot field and a minimum fill time. Rate limit by IP and by phone using the Mongo TTL collection. Keep the per-phone limit strict and the per-IP limit loose, since mobile users share IPs through carrier NAT. Make both configurable.
 2. Normalize the phone to 01XXXXXXXXX. Strip +88 or 88, then require the pattern 01\[3-9\] followed by 8 digits.
 3. Load products from the database. Reject unpublished or sold-out items. Recompute all prices.
 4. Delivery: for each item the charge for the chosen zone is the global default, 0 if free, or the custom value. The order pays the highest of these, once.
-5. Stock: if trackStock is on, decrement atomically inside a MongoDB transaction. Restore stock when an order is cancelled.
+5. Stock: if trackStock is on, decrement atomically inside a MongoDB transaction. Restore stock automatically on cancellation. On return, ask the admin whether the item is resellable and restore only if yes. Never restore twice for the same order.
 6. The client-generated idempotencyKey prevents double orders.
 7. If the same phone ordered the same product in the last 24 hours, set possibleDuplicate and still accept.
 8. Save the order and redirect to /order/\[publicId\]. Use after() from next/server to send notifications and the Conversions API event without blocking the response.
@@ -221,7 +223,7 @@ Feel: a quiet boutique, not a marketplace. Warm, unhurried, photo-first. A saree
 - Zod on every input. No raw HTML from admin input anywhere. Block text is plain text with line breaks.
 - Rate limits on login and order creation, plus the honeypot.
 - Secrets live in environment variables or encrypted in the database. Never log secrets, and keep customer phone numbers out of logs.
-- Security headers in next.config (nosniff, referrer policy, frame protection for admin). Add a Content-Security-Policy that allows Meta, Cloudinary, YouTube and Facebook video. Start in report-only mode and test it before enforcing.
+- Security headers in next.config (nosniff, referrer policy, frame protection for admin as `frame-ancestors 'self'`, so the landing page builder's preview iframe still loads). Add a Content-Security-Policy that allows Meta, Cloudinary, YouTube and Facebook video. Start in report-only mode and test it before enforcing.
 
 ### 16. Environment variables
 
