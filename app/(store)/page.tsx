@@ -1,9 +1,9 @@
 import { WovenDivider } from "@/components/ui/woven-divider";
 import { bn } from "@/lib/i18n/bn";
-import { getPublicSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 
 export default async function HomePage() {
-  const { siteName } = await getPublicSettings();
+  const { siteName } = await getSettings();
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-28 text-center">
       <h1 className="text-5xl text-maroon sm:text-6xl">{siteName || bn.homeLine}</h1>

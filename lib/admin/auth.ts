@@ -24,12 +24,21 @@ export const getAdmin = cache(async () => {
   return { id: String(admin._id), email: admin.email };
 });
 
-/** Call at the top of every admin page, layout, server action and route handler. */
+/** Call at the top of every admin page and layout. Server actions use getAdminForAction(). */
 export async function requireAdmin() {
   await assertAdminHost();
   const admin = await getAdmin();
   if (!admin) redirect("/login");
   return admin;
+}
+
+/**
+ * For server actions. Returns null instead of redirecting (see CLAUDE.md), so the action can
+ * return `expired` and the client can do a full navigation to /login.
+ */
+export async function getAdminForAction() {
+  await assertAdminHost();
+  return getAdmin();
 }
 
 export async function startSession(adminId: string, version: number) {
