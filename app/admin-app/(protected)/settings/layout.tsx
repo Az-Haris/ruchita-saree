@@ -7,6 +7,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       <h1 className="text-3xl text-maroon">Settings</h1>
       <nav className="my-4 flex flex-wrap gap-2">
         <Link href="/settings" className={link}>General</Link>
+        <Link href="/settings/home" className={link}>Home page</Link>
         <Link href="/settings/categories" className={link}>Categories</Link>
         <Link href="/settings/delivery" className={link}>Delivery charges</Link>
         <Link href="/settings/landing-footer" className={link}>Landing footer</Link>

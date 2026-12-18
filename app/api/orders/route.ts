@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       ip: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown",
       userAgent: request.headers.get("user-agent") ?? "",
     });
-    if (!result.ok) return NextResponse.json({ error: result.error, quote: result.quote }, { status: result.status });
+    if (!result.ok) return NextResponse.json({ error: result.error, quote: result.quote, productId: result.productId }, { status: result.status });
     for (const slug of result.changedSlugs) revalidateProduct([slug]);
     return NextResponse.json({ publicId: result.publicId });
   } catch (error) {

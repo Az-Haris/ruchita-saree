@@ -4,7 +4,7 @@ import { connectDb } from "../db";
 import { Product } from "../models/product";
 import { Settings } from "../models/settings";
 import { revalidatePublicSite } from "../revalidate";
-import { categoriesSchema, deliverySettingsSchema, fieldErrors, generalSettingsSchema, landingFooterSchema, orderLimitsSchema } from "../validation";
+import { categoriesSchema, deliverySettingsSchema, fieldErrors, generalSettingsSchema, homeSettingsSchema, landingFooterSchema, orderLimitsSchema } from "../validation";
 import { getAdminForAction } from "./auth";
 import { expired, type ActionResult } from "./result";
 
@@ -58,5 +58,13 @@ export async function saveOrderLimits(input: unknown): Promise<ActionResult> {
   const parsed = orderLimitsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the highlighted fields.", fields: fieldErrors(parsed.error) };
   await write({ orderLimits: parsed.data });
+  return { ok: true };
+}
+
+export async function saveHomeSettings(input: unknown): Promise<ActionResult> {
+  if (!(await getAdminForAction())) return expired;
+  const parsed = homeSettingsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Check the highlighted fields.", fields: fieldErrors(parsed.error) };
+  await write(parsed.data);
   return { ok: true };
 }

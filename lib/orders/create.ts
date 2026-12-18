@@ -19,14 +19,15 @@ export type Quote = {
 };
 export type CreateOrderResult =
   | { ok: true; publicId: string; changedSlugs: string[] }
-  | { ok: false; status: number; error: string; quote?: Quote };
+  | { ok: false; status: number; error: string; quote?: Quote; productId?: string };
 
 class Rejected extends Error {
   constructor(public result: Extract<CreateOrderResult, { ok: false }>) {
     super(result.error);
   }
 }
-const reject = (error: string, status = 409, quote?: Quote) => new Rejected({ ok: false, status, error, quote });
+const reject = (error: string, status = 409, quote?: Quote, productId?: string) =>
+  new Rejected({ ok: false, status, error, quote, productId });
 
 async function existingOrder(key: string): Promise<CreateOrderResult | null> {
   const found = await Order.findOne({ idempotencyKey: key }).select("publicId").lean();
@@ -100,7 +101,7 @@ export async function createOrder(
 
       for (const line of lines) {
         const p = byId.get(line.productId);
-        if (!p) throw reject(bn.errors.unavailable);
+        if (!p) throw reject(bn.errors.unavailable, 409, undefined, line.productId);
         const variant = p.variants.find((v) => v.id === line.variantId);
         if (p.variants.length > 0 ? !variant : line.variantId !== null) throw reject(bn.errors.variant);
         if (p.trackStock) {
@@ -109,7 +110,7 @@ export async function createOrder(
             { $inc: { "variants.$.stock": -line.qty, revision: 1 } },
             { session },
           );
-          if (taken.modifiedCount !== 1) throw reject(bn.errors.soldOut);
+          if (taken.modifiedCount !== 1) throw reject(bn.errors.soldOut, 409, undefined, line.productId);
           touched.add(p.slug);
         }
         const imageIndex = variant?.imageIndex ?? 0;

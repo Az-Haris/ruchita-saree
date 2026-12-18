@@ -36,3 +36,28 @@
     }
   }
 }
+
+/* ---- Store motion: opacity and transform only, one easing curve ---- */
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-scale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.bump { animation: bump 300ms var(--ease-silk); }
+dialog::backdrop { background: rgb(30 26 23 / 0.5); animation: fade 250ms var(--ease-silk); }
+dialog.drawer[open] { animation: slide-in 300ms var(--ease-silk); }
+dialog.sheet[open] { animation: sheet-up 320ms var(--ease-silk); }
+@media (min-width: 768px) { dialog.sheet[open] { animation: fade-scale 220ms var(--ease-silk); } }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* very faint jamdani-style lattice for the hero and footer */
+.jamdani {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23B08D4A' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M24 6l12 18-12 18L12 24z'/%3E%3Cpath d='M24 15l6 9-6 9-6-9z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bump, dialog[open], dialog::backdrop { animation: none !important; }
+}

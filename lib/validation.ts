@@ -97,6 +97,17 @@ export type GeneralSettingsInput = z.infer<typeof generalSettingsSchema>;
 
 export const deliverySettingsSchema = z.object({ insideDhaka: taka, outsideDhaka: taka });
 
+export const homeSettingsSchema = z.object({
+  homeHero: z.object({
+    image: imageSchema.nullable(),
+    heading: z.string().trim().max(150),
+    subheading: z.string().trim().max(400),
+    buttonLabel: z.string().trim().max(50),
+  }),
+  brandStory: z.object({ title: z.string().trim().max(150), text: z.string().trim().max(2000) }),
+});
+export type HomeSettingsInput = z.infer<typeof homeSettingsSchema>;
+
 export const landingFooterSchema = z.object({
   show: z.boolean(),
   links: z

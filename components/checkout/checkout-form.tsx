@@ -15,6 +15,9 @@ type Variant = { id: string; label: string; soldOut: boolean };
 type Props = {
   defaults: DeliveryCharges;
   preview?: boolean;
+  onQuote?: (quote: Quote) => void;
+  onProblem?: (productId: string) => void;
+  onOrdered?: () => void;
 } & (
   | { source: "landing"; product: { id: string; price: number; delivery: DeliveryRule; variants: Variant[] } }
   | { source: "store"; lines: CheckoutLine[] }
@@ -115,11 +118,13 @@ export function CheckoutForm(props: Props) {
       });
       const body = await response.json();
       if (response.ok && body.publicId) {
+        props.onOrdered?.();
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the thank-you page is a fresh document load
         window.location.assign(`/order/${body.publicId}`);
         return; // stay busy until the thank-you page loads
       }
-      if (body.quote) setQuote(body.quote);
+      if (body.quote) { setQuote(body.quote); props.onQuote?.(body.quote); }
+      if (body.productId) props.onProblem?.(body.productId);
       setMessage(body.error || bn.errors.network);
     } catch {
       setMessage(bn.errors.network);

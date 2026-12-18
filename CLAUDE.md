@@ -57,3 +57,6 @@ Admin host (admin.ROOT\_DOMAIN):
 - Product edits use optimistic locking on `revision`. Any write to a product outside the admin form (such as a stock decrement or restore) must also `$inc: { revision: 1 }`, or a stale admin form will overwrite it.
 - Orders are created by `POST /api/orders` (a route handler, not a server action), so a landing page left open across a deploy can still order. Stock is decremented inside a MongoDB transaction; any stock restore must be guarded by `Order.stockRestored`.
 - Public pages must never receive exact stock counts. Use `toLandingProduct()`, which exposes only `soldOut`.
+- Store pages are static. The chosen category lives in the URL hash (`/products#slug`) and is read in client code, never via searchParams. The cart is client-only (`lib/cart.ts`, key `saree-cart-v1`); its prices are display snapshots and the server re-prices every order.
+- The product popup pushes one history entry (spreading `history.state` so Next keeps its own keys) and calls `history.back()` on close. Hard navigations right after closing it must wait for `!history.state?.popup`.
+- `pnpm test:e2e` seeds and builds against a separate database (`saree-store-e2e`), so it overwrites `.next`. Run `pnpm build` again before `pnpm start` against your normal database.
