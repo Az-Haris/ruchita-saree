@@ -19,6 +19,8 @@ export const getSettings = cache(async () => {
       youtube: doc?.social?.youtube ?? "",
       tiktok: doc?.social?.tiktok ?? "",
     },
+    // The pixel ID is public (it is in the page source). The CAPI token never leaves the server.
+    pixelId: doc?.pixel?.enabled && /^\d{8,20}$/.test(doc.pixel.pixelId ?? "") ? doc.pixel.pixelId : "",
     announcement: doc?.announcement ?? "",
     categories: (doc?.categories ?? [])
       .map(({ id, name, slug, order }) => ({ id, name, slug, order }))

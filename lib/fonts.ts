@@ -21,7 +21,6 @@ export const tiro = localFont({
 export const hindLatin = localFont({
   src: [
     { path: "../assets/fonts/hind-siliguri-latin-400-normal.woff2", weight: "400" },
-    { path: "../assets/fonts/hind-siliguri-latin-600-normal.woff2", weight: "600" },
   ],
   display: "swap",
   variable: "--font-hind-latin",
@@ -31,7 +30,6 @@ export const hindLatin = localFont({
 export const hindBengali = localFont({
   src: [
     { path: "../assets/fonts/hind-siliguri-bengali-400-normal.woff2", weight: "400" },
-    { path: "../assets/fonts/hind-siliguri-bengali-600-normal.woff2", weight: "600" },
   ],
   display: "swap",
   variable: "--font-hind-bengali",

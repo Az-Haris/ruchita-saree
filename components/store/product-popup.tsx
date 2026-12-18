@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { track as pixel } from "@/lib/pixel";
 import { cart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { bn } from "@/lib/i18n/bn";
@@ -25,6 +26,10 @@ export default function ProductPopup({ product, onClose }: { product: StoreProdu
     return () => clearTimeout(timer.current);
   }, []);
 
+  useEffect(() => {
+    pixel("ViewContent", [{ id: product.id, quantity: 1, item_price: product.price }]);
+  }, [product.id, product.price]);
+
   const goTo = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: "smooth" });
   function pick(id: string) {
     setVariantId(id);
@@ -45,6 +50,7 @@ export default function ProductPopup({ product, onClose }: { product: StoreProdu
         image: image ? { src: image.src, width: image.width, height: image.height, color: image.color } : null,
       },
     });
+    pixel("AddToCart", [{ id: product.id, quantity: qty, item_price: product.price }]);
     setAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 1600);

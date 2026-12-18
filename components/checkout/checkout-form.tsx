@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { formatPrice } from "@/lib/format";
 import { bn } from "@/lib/i18n/bn";
 import { customerFields } from "@/lib/order-schema";
+import { trackInitiateCheckout } from "@/lib/pixel";
 import { toEnglishDigits } from "@/lib/phone";
 import { orderTotals, type DeliveryCharges, type DeliveryRule, type Zone } from "@/lib/pricing";
 import type { Quote } from "@/lib/orders/create";
@@ -134,7 +135,10 @@ export function CheckoutForm(props: Props) {
 
   const error = (key: keyof Errors) =>
     errors[key] && <p data-error role="alert" className="mt-1 text-sm text-maroon">{errors[key]}</p>;
-  const touch = () => { startedAt.current ??= clock(); };
+  const touch = () => {
+    startedAt.current ??= clock();
+    trackInitiateCheckout(lines.map((l) => ({ id: l.productId, quantity: l.qty, item_price: l.unitPrice })));
+  };
   const card = (selected: boolean) =>
     `flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-md border p-3 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-maroon ${selected ? "border-maroon bg-rose" : "border-gold bg-ivory"}`;
 

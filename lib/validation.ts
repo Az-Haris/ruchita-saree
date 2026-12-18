@@ -170,3 +170,10 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
   for (const issue of error.issues) out[issue.path.join(".")] ??= issue.message;
   return out;
 }
+
+export const pixelSettingsSchema = z.object({
+  enabled: z.boolean(),
+  pixelId: z.string().trim().regex(/^$|^\d{8,20}$/, "The Pixel ID is a number with 8 to 20 digits"),
+  capiToken: secret, // empty means keep the saved token
+  testEventCode: z.string().trim().max(40).regex(/^$|^[A-Za-z0-9_-]+$/, "Use only letters and numbers, like TEST12345"),
+});

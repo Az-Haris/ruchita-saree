@@ -2,6 +2,7 @@ import "server-only";
 import { connectDb } from "../db";
 import { decrypt } from "../crypto";
 import { Settings } from "../models/settings";
+import type { CapiConfig } from "../tracking/capi";
 
 export type TelegramConfig = { enabled: boolean; botToken: string; chatId: string };
 export type EmailConfig = {
@@ -12,10 +13,12 @@ export type EmailConfig = {
 const plain = (v: string | undefined) => (v ? decrypt(v) : "");
 
 /** Decrypted. For sending only: never pass this to a client component. */
-export async function getNotificationConfig(): Promise<{ telegram: TelegramConfig; email: EmailConfig }> {
+export async function getNotificationConfig(): Promise<{ telegram: TelegramConfig; email: EmailConfig; capi: CapiConfig }> {
   await connectDb();
-  const n = (await Settings.findById("settings").select("notifications").lean())?.notifications;
+  const doc = await Settings.findById("settings").select("notifications pixel").lean();
+  const n = doc?.notifications;
   return {
+    capi: { enabled: (doc?.pixel?.enabled ?? false) && !!doc?.pixel?.capiToken, pixelId: doc?.pixel?.pixelId ?? "", token: plain(doc?.pixel?.capiToken), testEventCode: doc?.pixel?.testEventCode ?? "" },
     telegram: { enabled: n?.telegram?.enabled ?? false, botToken: plain(n?.telegram?.botToken), chatId: n?.telegram?.chatId ?? "" },
     email: {
       enabled: n?.email?.enabled ?? false, provider: n?.email?.provider ?? "resend",

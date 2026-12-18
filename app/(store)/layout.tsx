@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CartButton, CartDrawer } from "@/components/store/cart-ui";
+import { Pixel } from "@/components/tracking/pixel";
 import { PopupProvider } from "@/components/store/popup-provider";
 import { WovenDivider } from "@/components/ui/woven-divider";
 import { bn } from "@/lib/i18n/bn";
@@ -10,7 +11,7 @@ import { baseUrl } from "@/lib/store";
 export const revalidate = 86400;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const { siteName, logo, announcement, categories, phone, email, social } = await getSettings();
+  const { siteName, logo, announcement, categories, phone, email, social, pixelId } = await getSettings();
   const logoSrc = logo ? baseUrl(logo.publicId) : "";
   const nav = "flex min-h-12 shrink-0 items-center px-3 text-sm";
   const socials = Object.entries(social).filter(([, url]) => url);
@@ -58,6 +59,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         </footer>
       </div>
       <CartDrawer />
+      <Pixel id={pixelId} />
     </PopupProvider>
   );
 }

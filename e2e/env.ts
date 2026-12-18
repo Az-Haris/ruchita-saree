@@ -16,5 +16,6 @@ export const E2E_ENV: Record<string, string> = {
   SETTINGS_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
   // Point the senders at mock servers that the spec starts itself.
   NOTIFY_TELEGRAM_BASE_URL: `http://127.0.0.1:${MOCK_HTTP_PORT}`,
+  NOTIFY_META_BASE_URL: `http://127.0.0.1:${MOCK_HTTP_PORT}`,
   NOTIFY_RESEND_BASE_URL: `http://127.0.0.1:${MOCK_HTTP_PORT}`,
 };

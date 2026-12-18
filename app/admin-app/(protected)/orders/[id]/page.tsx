@@ -21,10 +21,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const h2 = "mb-2 text-2xl text-maroon";
   const row = "flex justify-between gap-4";
   const fullAddress = `${o.customer.name}\n${o.customer.phone}\n${o.customer.address}`;
-  const ch = (channel: "telegram" | "email", label: string) => ({
-    channel, label, status: o.notifications[channel].status ?? "", error: o.notifications[channel].error ?? "",
-    at: o.notifications[channel].at ? when.format(o.notifications[channel].at!) : null,
-  });
+  // Orders from before a channel existed have no record for it.
+  const ch = (channel: "telegram" | "email" | "capi", label: string) => {
+    const n = o.notifications[channel];
+    return { channel, label, status: n?.status ?? "", error: n?.error ?? "", at: n?.at ? when.format(n.at) : null };
+  };
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="text-sm print:hidden"><Link href="/orders" className="text-maroon underline">Orders</Link></p>
@@ -67,7 +68,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {o.status === "returned" && <p className="mt-2 text-sm">Returned items {o.returnResellable ? "were put back in stock." : "were not restocked."}</p>}
         </section>
         <section className={card}><h2 className={h2}>Internal note</h2><NotePanel id={id} initial={o.adminNote} /></section>
-        <section className={card}><h2 className={h2}>Notifications</h2><NotificationPanel id={id} channels={[ch("telegram", "Telegram"), ch("email", "Email")]} /></section>
+        <section className={card}><h2 className={h2}>Notifications</h2><NotificationPanel id={id} channels={[ch("telegram", "Telegram"), ch("email", "Email"), ch("capi", "Facebook (Conversions API)")]} /></section>
       </div>
     </div>
   );

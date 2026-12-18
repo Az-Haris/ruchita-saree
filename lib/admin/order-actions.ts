@@ -80,7 +80,7 @@ export async function saveOrderNote(id: string, note: string): Promise<ActionRes
 
 export async function resendNotification(id: string, channel: Channel | "both"): Promise<ActionResult> {
   if (!(await getAdminForAction())) return expired;
-  if (typeof id !== "string" || !isValidObjectId(id) || !["telegram", "email", "both"].includes(channel)) return { ok: false, error: GONE };
+  if (typeof id !== "string" || !isValidObjectId(id) || !["telegram", "email", "capi", "both"].includes(channel)) return { ok: false, error: GONE };
   await connectDb();
   if (!(await Order.exists({ _id: id }))) return { ok: false, error: GONE };
   await notifyOrder(id, channel === "both" ? undefined : channel, true);

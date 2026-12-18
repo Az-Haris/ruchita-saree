@@ -9,7 +9,7 @@ import { Card, Check, control, Field, TextField } from "./fields";
 import { SaveBar, type Notice } from "./save-bar";
 
 /** A secret field: shows "saved" with a Replace button, and never holds the stored value. */
-function SecretField({ label, saved, value, onChange, error, hint }: {
+export function SecretField({ label, saved, value, onChange, error, hint }: {
   label: string; saved: boolean; value: string; onChange: (v: string) => void; error?: string; hint?: string;
 }) {
   const [replacing, setReplacing] = useState(!saved);

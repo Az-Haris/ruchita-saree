@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Pixel, PurchaseEvent } from "@/components/tracking/pixel";
 import { WovenDivider } from "@/components/ui/woven-divider";
 import { connectDb } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { bn } from "@/lib/i18n/bn";
 import { Order } from "@/lib/models/order";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: bn.thanks.title, robots: { index: false, follow: false } };
@@ -17,9 +19,12 @@ export default async function ThankYouPage({ params }: { params: Promise<{ publi
   // No name, phone or address here: this URL can end up shared or in browser history.
   const order = await Order.findOne({ publicId }).select("orderNo items subtotal deliveryCharge total source").lean();
   if (!order) notFound();
+  const { pixelId } = await getSettings();
   const row = "flex justify-between gap-4";
   return (
     <main className="mx-auto max-w-lg px-4 py-14">
+      <Pixel id={pixelId} />
+      {pixelId && <PurchaseEvent publicId={publicId} total={order.total} items={order.items.map((i) => ({ id: String(i.productId), quantity: i.qty, item_price: i.unitPrice }))} />}
       <h1 className="text-center text-3xl text-maroon">{bn.thanks.title}</h1>
       <WovenDivider className="mx-auto my-6 max-w-40" />
       <p className="text-center">{bn.thanks.orderNo} <strong data-testid="order-no">#{order.orderNo}</strong></p>

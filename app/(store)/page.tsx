@@ -1,10 +1,24 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/store/product-card";
 import { WovenDivider } from "@/components/ui/woven-divider";
 import { bn } from "@/lib/i18n/bn";
+import { ogFromUrl, ogImageUrl, siteJsonLd } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { baseUrl, getStoreProducts } from "@/lib/store";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  const description = s.homeHero.subheading || s.brandStory.text.slice(0, 160) || undefined;
+  const ogImage = s.homeHero.image ? ogImageUrl(s.homeHero.image.publicId) : ogFromUrl((await getStoreProducts())[0]?.images[0]?.src ?? "");
+  const title = s.siteName || undefined;
+  return {
+    title: title ? { absolute: title } : undefined, description, alternates: { canonical: "/" },
+    openGraph: { type: "website", title, description, url: "/", siteName: s.siteName || undefined, ...(ogImage && { images: [{ url: ogImage, width: 1200, height: 630 }] }) },
+  };
+}
 
 export default async function HomePage() {
   const [products, s] = await Promise.all([getStoreProducts(), getSettings()]);
@@ -23,6 +37,7 @@ export default async function HomePage() {
   );
   return (
     <>
+      <JsonLd data={siteJsonLd({ siteName: s.siteName, logoId: s.logo?.publicId ?? null, phone: s.phone, social: Object.values(s.social).filter(Boolean) })} />
       <section className="jamdani relative overflow-hidden bg-cream">
         <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 md:grid-cols-2 md:py-16">
           <div className="text-center md:text-left">
@@ -32,7 +47,7 @@ export default async function HomePage() {
           </div>
           {hero.image && heroSrc && (
             <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl" style={{ backgroundColor: hero.image.color }}>
-              <Image src={heroSrc} alt={hero.image.alt || s.siteName} fill sizes="(min-width: 768px) 384px, 90vw" priority className="object-cover" />
+              <Image src={heroSrc} alt={hero.image.alt || s.siteName} fill sizes="(min-width: 768px) 384px, 90vw" priority fetchPriority="high" className="object-cover" />
             </div>
           )}
         </div>

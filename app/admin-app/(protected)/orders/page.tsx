@@ -53,7 +53,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   };
   const tab = (on: boolean) => `flex min-h-12 items-center whitespace-nowrap rounded-full border px-4 text-sm ${on ? "border-maroon bg-maroon text-ivory" : "border-gold/60"}`;
   const input = "min-h-12 min-w-0 rounded-md border border-gold bg-ivory px-3";
-  const failed = (c: { status?: string }) => c.status === "failed";
+  const failed = (c?: { status?: string }) => c?.status === "failed";
 
   return (
     <>
@@ -87,6 +87,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <span className="mt-1 flex flex-wrap gap-1">
                     {o.possibleDuplicate && <span className="rounded-full bg-rose px-3 text-xs text-maroon">Possible duplicate</span>}
                     {failed(o.notifications.telegram) && <span data-testid="badge-telegram" className="rounded-full bg-maroon px-3 text-xs text-ivory">Telegram failed</span>}
+                    {failed(o.notifications.capi) && <span data-testid="badge-capi" className="rounded-full bg-maroon px-3 text-xs text-ivory">Facebook failed</span>}
                     {failed(o.notifications.email) && <span data-testid="badge-email" className="rounded-full bg-maroon px-3 text-xs text-ivory">Email failed</span>}
                   </span>
                 </span>

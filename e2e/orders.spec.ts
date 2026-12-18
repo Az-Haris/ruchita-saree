@@ -230,7 +230,7 @@ test("cancel restores stock once, even from a stale second tab", async ({ page, 
 
   await second.getByLabel("Change status").selectOption("cancelled");
   await second.getByRole("button", { name: "Update status" }).click();
-  await expect(second.getByRole("alert")).toBeVisible();
+  await expect(second.locator("p[role=alert]")).toBeVisible(); // not Next's own route announcer
   expect(await maroonStock()).toBe(start); // not restored twice
 });
 

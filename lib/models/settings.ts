@@ -3,7 +3,6 @@ import { model, models, Schema, type Model } from "mongoose";
 export type Category = { id: string; name: string; slug: string; order: number };
 export type Logo = { publicId: string; width: number; height: number; alt: string; color: string };
 
-// Later phases add pixel and notifications.
 export type SettingsDoc = {
   _id: string;
   siteName: string;
@@ -23,6 +22,7 @@ export type SettingsDoc = {
       smtp: { host: string; port: number; secure: boolean; user: string; pass: string };
     };
   };
+  pixel: { enabled: boolean; pixelId: string; capiToken: string; testEventCode: string };
   homeHero: { image: Logo | null; heading: string; subheading: string; buttonLabel: string };
   brandStory: { title: string; text: string };
   landingFooter: { show: boolean; links: { label: string; url: string }[] };
@@ -59,6 +59,7 @@ const schema = new Schema<SettingsDoc>(
         smtp: { host: str, port: { type: Number, default: 587 }, secure: { type: Boolean, default: false }, user: str, pass: str },
       },
     },
+    pixel: { enabled: { type: Boolean, default: false }, pixelId: str, capiToken: str, testEventCode: str },
     homeHero: {
       image: {
         type: new Schema<Logo>({ publicId: String, width: Number, height: Number, alt: String, color: String }, { _id: false }),

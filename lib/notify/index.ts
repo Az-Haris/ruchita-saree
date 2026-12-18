@@ -1,11 +1,13 @@
 import "server-only";
 import { connectDb } from "../db";
 import { Order, type OrderDoc } from "../models/order";
+import { sendCapiPurchase } from "../tracking/capi";
 import { sendEmailOrder, sendTelegramOrder, type SendResult } from "./senders";
 import { getNotificationConfig } from "./settings";
 import type { NotifyOrder } from "./format";
 
-export type Channel = "telegram" | "email";
+/** "capi" is the Meta Conversions API Purchase event. It shares the claim and retry logic of the alerts. */
+export type Channel = "telegram" | "email" | "capi";
 const STALE_SENDING_MS = 2 * 60_000;
 
 function toNotifyOrder(o: OrderDoc & { _id: unknown }): NotifyOrder {
@@ -14,6 +16,13 @@ function toNotifyOrder(o: OrderDoc & { _id: unknown }): NotifyOrder {
     items: o.items.map(({ name, variantLabel, qty, lineTotal }) => ({ name, variantLabel, qty, lineTotal })),
     customer: o.customer, subtotal: o.subtotal, deliveryCharge: o.deliveryCharge, total: o.total,
     possibleDuplicate: o.possibleDuplicate, createdAt: o.createdAt,
+  };
+}
+
+function toPurchase(o: OrderDoc & { _id: unknown }) {
+  return {
+    publicId: o.publicId, total: o.total, customer: o.customer, tracking: o.tracking, createdAt: o.createdAt,
+    items: o.items.map((i) => ({ productId: String(i.productId), qty: i.qty, unitPrice: i.unitPrice })),
   };
 }
 
@@ -36,6 +45,7 @@ async function runChannel(id: string, channel: Channel, manual: boolean): Promis
   try {
     const config = await getNotificationConfig();
     if (!config[channel].enabled) result = "skipped";
+    else if (channel === "capi") result = await sendCapiPurchase(config.capi, toPurchase(order), process.env.NEXT_PUBLIC_SITE_URL ?? "");
     else if (channel === "telegram") result = await sendTelegramOrder(config.telegram, toNotifyOrder(order));
     else result = await sendEmailOrder(config.email, toNotifyOrder(order));
   } catch (e) {
@@ -50,7 +60,7 @@ async function runChannel(id: string, channel: Channel, manual: boolean): Promis
 export async function notifyOrder(id: string, only?: Channel, manual = false): Promise<void> {
   try {
     await connectDb();
-    const channels: Channel[] = only ? [only] : ["telegram", "email"];
+    const channels: Channel[] = only ? [only] : ["telegram", "email", "capi"];
     await Promise.allSettled(channels.map((c) => runChannel(id, c, manual)));
   } catch (e) {
     console.error("notification run failed:", e instanceof Error ? e.name : "unknown");

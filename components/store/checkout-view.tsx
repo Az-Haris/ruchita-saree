@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackInitiateCheckout } from "@/lib/pixel";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { cart, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
@@ -12,6 +13,9 @@ import type { DeliveryCharges } from "@/lib/pricing";
 export function CheckoutView({ defaults }: { defaults: DeliveryCharges }) {
   const lines = useCart();
   const [problemId, setProblemId] = useState<string | null>(null);
+  useEffect(() => {
+    trackInitiateCheckout(lines.map((l) => ({ id: l.productId, quantity: l.qty, item_price: l.snap.unitPrice })));
+  }, [lines]);
   const step = "flex size-12 items-center justify-center rounded-md border border-gold text-xl disabled:opacity-40";
   if (lines.length === 0)
     return (

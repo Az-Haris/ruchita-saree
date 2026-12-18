@@ -18,7 +18,7 @@ export function toLandingProduct(p: Lean) {
     images: p.images.map(({ publicId, width, height, alt, color }) => ({ publicId, width, height, alt: alt || p.name, color })),
     variants: p.variants.map((v) => ({ id: v.id, label: v.label, soldOut: p.trackStock && (v.stock ?? 0) <= 0 })),
     delivery: { mode: p.delivery.mode, insideDhaka: p.delivery.insideDhaka ?? null, outsideDhaka: p.delivery.outsideDhaka ?? null },
-    seo: { title: p.seo.title, description: p.seo.description, noindex: p.seo.noindex },
+    seo: { title: p.seo.title, description: p.seo.description, noindex: p.seo.noindex, ogImageIndex: p.seo.ogImageIndex },
   };
 }
 export type LandingProduct = ReturnType<typeof toLandingProduct>;
