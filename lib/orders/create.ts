@@ -18,7 +18,7 @@ export type Quote = {
   products: { id: string; price: number; delivery: DeliveryRule }[];
 };
 export type CreateOrderResult =
-  | { ok: true; publicId: string; changedSlugs: string[] }
+  | { ok: true; orderId: string; publicId: string; changedSlugs: string[] }
   | { ok: false; status: number; error: string; quote?: Quote; productId?: string };
 
 class Rejected extends Error {
@@ -31,7 +31,7 @@ const reject = (error: string, status = 409, quote?: Quote, productId?: string) 
 
 async function existingOrder(key: string): Promise<CreateOrderResult | null> {
   const found = await Order.findOne({ idempotencyKey: key }).select("publicId").lean();
-  return found ? { ok: true, publicId: found.publicId, changedSlugs: [] } : null;
+  return found ? { ok: true, orderId: String(found._id), publicId: found.publicId, changedSlugs: [] } : null;
 }
 
 async function nextOrderNo(): Promise<number> {
@@ -89,6 +89,7 @@ export async function createOrder(
   const publicId = randomBytes(16).toString("base64url");
 
   const session = await mongoose.startSession();
+  let orderId = "";
   try {
     const changedSlugs = await session.withTransaction(async () => {
       const products = await Product.find({ _id: { $in: productIds }, status: "published", deletedAt: null })
@@ -139,7 +140,7 @@ export async function createOrder(
         "customer.phone": phone, "items.productId": { $in: productIds }, createdAt: { $gte: since },
       }).session(session);
 
-      await Order.create(
+      const [created] = await Order.create(
         [{
           orderNo, publicId, idempotencyKey: data.idempotencyKey, items, ...totals,
           customer: { name: data.name, phone, address: data.address, note: data.note },
@@ -151,9 +152,10 @@ export async function createOrder(
         }],
         { session },
       );
+      orderId = String(created._id);
       return [...touched];
     });
-    return { ok: true, publicId, changedSlugs };
+    return { ok: true, orderId, publicId, changedSlugs };
   } catch (error) {
     if (error instanceof Rejected) return error.result;
     // Two requests with the same key raced: the other one won, so return its order.

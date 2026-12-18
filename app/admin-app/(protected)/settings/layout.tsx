@@ -10,6 +10,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         <Link href="/settings/home" className={link}>Home page</Link>
         <Link href="/settings/categories" className={link}>Categories</Link>
         <Link href="/settings/delivery" className={link}>Delivery charges</Link>
+        <Link href="/settings/notifications" className={link}>Notifications</Link>
         <Link href="/settings/landing-footer" className={link}>Landing footer</Link>
         <Link href="/settings/order-limits" className={link}>Order limits</Link>
       </nav>

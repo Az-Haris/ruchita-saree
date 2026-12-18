@@ -35,6 +35,8 @@ export type OrderDoc = {
   adminNote: string;
   possibleDuplicate: boolean;
   stockRestored: boolean;
+  /** Set when the order is marked returned: did the admin say the items can be sold again? */
+  returnResellable: boolean | null;
   notifications: { telegram: ChannelResult; email: ChannelResult };
   tracking: {
     fbp: string; fbc: string; clientIp: string; userAgent: string; eventSourceUrl: string;
@@ -69,6 +71,7 @@ const schema = new Schema<OrderDoc>(
     adminNote: str,
     possibleDuplicate: { type: Boolean, default: false },
     stockRestored: { type: Boolean, default: false },
+    returnResellable: { type: Boolean, default: null },
     notifications: { telegram: channel, email: channel },
     tracking: {
       fbp: str, fbc: str, clientIp: str, userAgent: str, eventSourceUrl: str,

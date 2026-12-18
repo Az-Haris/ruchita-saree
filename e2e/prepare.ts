@@ -1,7 +1,8 @@
 // Seeds a throwaway database and builds the app against it. Run by `pnpm test:e2e`.
 import { execFileSync } from "node:child_process";
 import mongoose from "mongoose";
-import { E2E_ENV, E2E_URI } from "./env";
+import { hashPassword } from "../lib/admin/password";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, E2E_ENV, E2E_URI } from "./env";
 
 const img = (n: number) => ({ publicId: `saree-store/123e4567-e89b-42d3-a456-42661417400${n}`, width: 800, height: 1000, alt: "", color: "#8A2C3F" });
 const base = {
@@ -32,6 +33,7 @@ async function main() {
     homeHero: { heading: "Woven with care", subheading: "Handpicked sarees", buttonLabel: "", image: null },
     brandStory: { title: "Our story", text: "Made by weavers." },
   });
+  await db.collection("admins").insertOne({ email: ADMIN_EMAIL, passwordHash: await hashPassword(ADMIN_PASSWORD), sessionVersion: 1, createdAt: new Date(), updatedAt: new Date() });
   await mongoose.disconnect();
   execFileSync("pnpm", ["exec", "next", "build"], { stdio: "inherit", env: { ...process.env, ...E2E_ENV } });
 }

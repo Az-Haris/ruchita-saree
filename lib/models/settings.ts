@@ -15,6 +15,14 @@ export type SettingsDoc = {
   categories: Category[];
   delivery: { insideDhaka: number; outsideDhaka: number };
   orderLimits: { perPhonePerHour: number; perIpPerHour: number };
+  /** Secrets are stored encrypted (see lib/crypto.ts) and never returned by getSettings(). */
+  notifications: {
+    telegram: { enabled: boolean; botToken: string; chatId: string };
+    email: {
+      enabled: boolean; provider: "resend" | "smtp"; recipients: string[]; from: string; resendApiKey: string;
+      smtp: { host: string; port: number; secure: boolean; user: string; pass: string };
+    };
+  };
   homeHero: { image: Logo | null; heading: string; subheading: string; buttonLabel: string };
   brandStory: { title: string; text: string };
   landingFooter: { show: boolean; links: { label: string; url: string }[] };
@@ -40,6 +48,16 @@ const schema = new Schema<SettingsDoc>(
     delivery: {
       insideDhaka: { type: Number, default: 120 },
       outsideDhaka: { type: Number, default: 150 },
+    },
+    notifications: {
+      telegram: { enabled: { type: Boolean, default: false }, botToken: str, chatId: str },
+      email: {
+        enabled: { type: Boolean, default: false },
+        provider: { type: String, enum: ["resend", "smtp"], default: "resend" },
+        recipients: { type: [String], default: [] },
+        from: str, resendApiKey: str,
+        smtp: { host: str, port: { type: Number, default: 587 }, secure: { type: Boolean, default: false }, user: str, pass: str },
+      },
     },
     homeHero: {
       image: {

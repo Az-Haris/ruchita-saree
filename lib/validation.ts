@@ -122,6 +122,30 @@ export type LandingFooterInput = z.infer<typeof landingFooterSchema>;
 const perHour = z.number({ error: "Enter a whole number" }).int("Enter a whole number").min(1, "At least 1").max(100_000);
 export const orderLimitsSchema = z.object({ perPhonePerHour: perHour, perIpPerHour: perHour });
 
+const mailbox = z.string().trim().max(200).regex(/^[^<>@\s]+@[^<>@\s]+\.[^<>@\s]+$|^[^<>]+<[^<>@\s]+@[^<>@\s]+\.[^<>@\s]+>$/, "Enter an email like shop@example.com, or Name <shop@example.com>");
+const secret = z.string().max(500); // empty means keep the saved value
+
+export const telegramSettingsSchema = z.object({
+  enabled: z.boolean(),
+  botToken: secret.regex(/^$|^\d{5,}:[\w-]{20,}$/, "That does not look like a bot token. It looks like 123456789:AAH…"),
+  chatId: z.string().trim().max(100).regex(/^$|^-?\d+$|^@\w{4,}$/, "Use the numeric chat ID (like -1001234567890) or @channelname"),
+});
+
+export const emailSettingsSchema = z.object({
+  enabled: z.boolean(),
+  provider: z.enum(["resend", "smtp"]),
+  from: mailbox.or(z.literal("")),
+  recipients: z.array(z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address"))).max(10),
+  resendApiKey: secret,
+  smtp: z.object({
+    host: z.string().trim().max(200),
+    port: z.number({ error: "Enter a port number" }).int().min(1).max(65535),
+    secure: z.boolean(),
+    user: z.string().trim().max(200),
+    pass: secret,
+  }),
+});
+
 export const categoriesSchema = z
   .array(
     z.object({

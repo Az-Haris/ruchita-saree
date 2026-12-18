@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { bn } from "@/lib/i18n/bn";
+import { notifyOrder } from "@/lib/notify";
 import { createOrder } from "@/lib/orders/create";
 import { revalidateProduct } from "@/lib/revalidate";
 
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
     });
     if (!result.ok) return NextResponse.json({ error: result.error, quote: result.quote, productId: result.productId }, { status: result.status });
     for (const slug of result.changedSlugs) revalidateProduct([slug]);
+    // Telegram and email go out after the customer already has their answer. A retried request
+    // finds the channels already claimed and sends nothing.
+    after(() => notifyOrder(result.orderId));
     return NextResponse.json({ publicId: result.publicId });
   } catch (error) {
     // Name only: error messages can contain query values, and phone numbers must stay out of logs.
