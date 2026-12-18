@@ -97,6 +97,20 @@ export type GeneralSettingsInput = z.infer<typeof generalSettingsSchema>;
 
 export const deliverySettingsSchema = z.object({ insideDhaka: taka, outsideDhaka: taka });
 
+export const landingFooterSchema = z.object({
+  show: z.boolean(),
+  links: z
+    .array(z.object({
+      label: z.string().trim().min(1, "Enter the link text").max(100),
+      url: z.string().trim().max(500).regex(/^(https?:\/\/|\/(?!\/))/, "Start with https:// or /"),
+    }))
+    .max(10),
+});
+export type LandingFooterInput = z.infer<typeof landingFooterSchema>;
+
+const perHour = z.number({ error: "Enter a whole number" }).int("Enter a whole number").min(1, "At least 1").max(100_000);
+export const orderLimitsSchema = z.object({ perPhonePerHour: perHour, perIpPerHour: perHour });
+
 export const categoriesSchema = z
   .array(
     z.object({

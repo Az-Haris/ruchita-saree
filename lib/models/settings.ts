@@ -3,7 +3,7 @@ import { model, models, Schema, type Model } from "mongoose";
 export type Category = { id: string; name: string; slug: string; order: number };
 export type Logo = { publicId: string; width: number; height: number; alt: string; color: string };
 
-// Later phases add home hero, pixel, notifications and landing footer.
+// Later phases add home hero, pixel and notifications.
 export type SettingsDoc = {
   _id: string;
   siteName: string;
@@ -14,6 +14,8 @@ export type SettingsDoc = {
   announcement: string;
   categories: Category[];
   delivery: { insideDhaka: number; outsideDhaka: number };
+  orderLimits: { perPhonePerHour: number; perIpPerHour: number };
+  landingFooter: { show: boolean; links: { label: string; url: string }[] };
 };
 
 const str = { type: String, default: "" };
@@ -36,6 +38,14 @@ const schema = new Schema<SettingsDoc>(
     delivery: {
       insideDhaka: { type: Number, default: 120 },
       outsideDhaka: { type: Number, default: 150 },
+    },
+    orderLimits: {
+      perPhonePerHour: { type: Number, default: 3 },
+      perIpPerHour: { type: Number, default: 60 },
+    },
+    landingFooter: {
+      show: { type: Boolean, default: true },
+      links: [{ _id: false, label: String, url: String }],
     },
   },
   { timestamps: true },

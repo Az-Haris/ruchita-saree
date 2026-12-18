@@ -31,7 +31,7 @@ export type ProductDoc = {
   showInStore: boolean;
   featured: boolean;
   seo: { title: string; description: string; ogImageIndex: number; noindex: boolean };
-  landing: { blocks: unknown[]; draftBlocks: unknown[] };
+  landing: { blocks: unknown[]; draftBlocks: unknown[]; stickyBar: boolean; draftStickyBar: boolean; revision: number };
   revision: number;
   publishedAt: Date | null;
   /** Set instead of deleting a product that was ever published, so its URLs stay reserved. */
@@ -74,6 +74,9 @@ const schema = new Schema<ProductDoc>(
     landing: {
       blocks: { type: [Schema.Types.Mixed], default: [] },
       draftBlocks: { type: [Schema.Types.Mixed], default: [] },
+      stickyBar: { type: Boolean, default: true },
+      draftStickyBar: { type: Boolean, default: true },
+      revision: { type: Number, default: 0 },
     },
     revision: { type: Number, default: 1 },
     publishedAt: { type: Date, default: null },

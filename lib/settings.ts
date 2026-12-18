@@ -27,5 +27,13 @@ export const getSettings = cache(async () => {
       insideDhaka: doc?.delivery?.insideDhaka ?? 120,
       outsideDhaka: doc?.delivery?.outsideDhaka ?? 150,
     },
+    orderLimits: {
+      perPhonePerHour: doc?.orderLimits?.perPhonePerHour ?? 3,
+      perIpPerHour: doc?.orderLimits?.perIpPerHour ?? 60,
+    },
+    landingFooter: {
+      show: doc?.landingFooter?.show ?? true,
+      links: (doc?.landingFooter?.links ?? []).map(({ label, url }) => ({ label, url })),
+    },
   };
 });

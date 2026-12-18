@@ -6,6 +6,7 @@ import { cloudinaryConfig } from "@/lib/cloudinary";
 import { connectDb } from "@/lib/db";
 import { Product } from "@/lib/models/product";
 import { getSettings } from "@/lib/settings";
+import { ProductTabs } from "./tabs";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -17,7 +18,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const { categories } = await getSettings();
   return (
     <>
-      <h1 className="mb-6 text-3xl text-maroon">Edit product</h1>
+      <h1 className="text-3xl text-maroon">Edit product</h1>
+      <ProductTabs id={id} active="details" />
       <ProductForm
         key={p.revision}
         categories={categories}

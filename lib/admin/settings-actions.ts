@@ -4,7 +4,7 @@ import { connectDb } from "../db";
 import { Product } from "../models/product";
 import { Settings } from "../models/settings";
 import { revalidatePublicSite } from "../revalidate";
-import { categoriesSchema, deliverySettingsSchema, fieldErrors, generalSettingsSchema } from "../validation";
+import { categoriesSchema, deliverySettingsSchema, fieldErrors, generalSettingsSchema, landingFooterSchema, orderLimitsSchema } from "../validation";
 import { getAdminForAction } from "./auth";
 import { expired, type ActionResult } from "./result";
 
@@ -42,5 +42,21 @@ export async function saveCategories(input: unknown): Promise<ActionResult> {
   if (orphan)
     return { ok: false, error: `“${orphan.name}” is still in the category “${orphan.categorySlug}”. Move it to another category first.` };
   await write({ categories: parsed.data.map((c, order) => ({ ...c, order })) });
+  return { ok: true };
+}
+
+export async function saveLandingFooter(input: unknown): Promise<ActionResult> {
+  if (!(await getAdminForAction())) return expired;
+  const parsed = landingFooterSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Check the highlighted fields.", fields: fieldErrors(parsed.error) };
+  await write({ landingFooter: parsed.data });
+  return { ok: true };
+}
+
+export async function saveOrderLimits(input: unknown): Promise<ActionResult> {
+  if (!(await getAdminForAction())) return expired;
+  const parsed = orderLimitsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Check the highlighted fields.", fields: fieldErrors(parsed.error) };
+  await write({ orderLimits: parsed.data });
   return { ok: true };
 }

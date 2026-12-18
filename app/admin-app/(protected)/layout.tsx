@@ -14,11 +14,12 @@ export default async function ProtectedLayout({ children }: { children: React.Re
         </div>
         <nav className="-mx-3 flex flex-wrap">
           <Link href="/" className={link}>Dashboard</Link>
+          <Link href="/orders" className={link}>Orders</Link>
           <Link href="/products" className={link}>Products</Link>
           <Link href="/settings" className={link}>Settings</Link>
         </nav>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
     </>
   );
 }

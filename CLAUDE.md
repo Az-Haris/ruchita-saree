@@ -55,3 +55,5 @@ Admin host (admin.ROOT\_DOMAIN):
 - Admin server actions must not call `redirect()` with a relative path. Next resolves it against its own origin (the public host) and renders the store page under the admin URL. Return a result and navigate on the client with a full navigation. This includes `requireAdmin()` when an expired session hits an action.
 - Local MongoDB must run as a replica set (`?replicaSet=rs0`), because order creation uses transactions.
 - Product edits use optimistic locking on `revision`. Any write to a product outside the admin form (such as a stock decrement or restore) must also `$inc: { revision: 1 }`, or a stale admin form will overwrite it.
+- Orders are created by `POST /api/orders` (a route handler, not a server action), so a landing page left open across a deploy can still order. Stock is decremented inside a MongoDB transaction; any stock restore must be guarded by `Order.stockRestored`.
+- Public pages must never receive exact stock counts. Use `toLandingProduct()`, which exposes only `soldOut`.
